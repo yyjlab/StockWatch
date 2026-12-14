@@ -1,0 +1,52 @@
+name: stockwatch
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    stop_grace_period: 55s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:8790:8790"
+    environment:
+      DRIVER_URL: http://browser:4444
+      NOVNC_URL: http://browser:7900
+      STOCKWATCH_PASSWORD: ${STOCKWATCH_PASSWORD:?请在 .env 设置至少 12 位控制台密码}
+      PUSHPLUS_TOKEN: ${PUSHPLUS_TOKEN:-}
+    depends_on:
+      browser:
+        condition: service_healthy
+    volumes:
+      - records:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8790/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  browser:
+    image: selenium/standalone-chromium:4.55.0-20261212
+    restart: unless-stopped
+    shm_size: "2gb"
+    environment:
+      SE_NODE_MAX_SESSIONS: "1"
+      SE_NODE_SESSION_TIMEOUT: "900"
+      SE_SESSION_REQUEST_TIMEOUT: "30"
+      SE_VNC_NO_PASSWORD: "true"
+      SE_SCREEN_WIDTH: "1280"
+      SE_SCREEN_HEIGHT: "820"
+      TZ: Asia/Shanghai
+    volumes:
+      - profile:/home/seluser
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:4444/status >/dev/null && curl -fsS http://127.0.0.1:7900/vnc.html >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 25s
+
+volumes:
+  records:
+  profile:

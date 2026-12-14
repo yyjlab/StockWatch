@@ -1,0 +1,7 @@
+**
+!go.mod
+!go.sum
+!*.go
+!package*.json
+!web
+!web/**

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+data/
+stockwatch
+stockwatch.exe
+*.db*
+*.log

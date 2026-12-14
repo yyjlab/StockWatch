@@ -1,0 +1,13 @@
+{
+  "name": "stockwatch",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --project web",
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "playwright": "1.57.0"
+  }
+}
